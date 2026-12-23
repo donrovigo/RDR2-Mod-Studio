@@ -11,3 +11,5 @@ profiles/
 settings.json
 translation_cache.json
 pending_nxm.txt
+*.bak_*
+_backup_legado/

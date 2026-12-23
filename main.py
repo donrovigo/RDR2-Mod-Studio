@@ -53,7 +53,6 @@ from core.affiliates import open_hardware_deal, AFFILIATE_LINKS
 from core.updater import check_for_updates, download_update_asset, launch_update_installer, open_release_page, restore_rollback_build
 from core.hardware import scan_full_hardware, benchmark_engine, format_pretty_report, generate_telemetry_png
 from core.profiles import list_profiles, save_profile, apply_profile
-from core.network_opt import test_ping, test_download_speed_mbps, test_upload_speed_mbps, flush_network_cache, apply_fast_dns, restore_dhcp_dns
 from core.shield import is_admin, restart_as_admin, is_process_running, is_shield_active, enable_shield, disable_shield, open_launcher_free, make_tray_icon
 
 ctk.set_appearance_mode("dark")
@@ -99,7 +98,13 @@ class RDR2ModStudioApp(ctk.CTk):
         self.show_tab("downloads" if _ARG_NXM else "telemetria")
         self._setup_window_tray_behavior()
         self._start_monitor()
-        self._check_app_update(silent=True)
+        prev_ver = self.cfg.get("last_seen_version", "")
+        if prev_ver != APP_VERSION:
+            self.cfg["last_seen_version"] = APP_VERSION
+            save_settings(self.cfg)
+            if prev_ver:
+                self.after(1200, lambda pv=prev_ver: messagebox.showinfo(APP_NAME, f"🎉 Atualizacao concluida com sucesso!\n\nAgora voce esta usando a versao {APP_VERSION} (antes: {pv})."))
+        self.after(1500, lambda: self._check_app_update(silent=True))
 
         if _ARG_NXM:
             self.after(800, lambda: self._handle_nxm(_ARG_NXM))
@@ -134,31 +139,30 @@ class RDR2ModStudioApp(ctk.CTk):
 
         self.nav_buttons = {}
         tabs = [
-            ("telemetria", "  Scan & Benchmark"),
-            ("downloads", "  Downloads Diretos"),
-            ("perfis", "  Perfis 1-Clique"),
-            ("rede", "  Velocimetro & Rede"),
-            ("painel", "  Painel da Instalacao"),
-            ("instalador", "  Instalador Local"),
-            ("curadoria", "  Estilos & Curadoria"),
-            ("doutor", "  Doutor & Quarentena"),
-            ("memoria", "  VRAM & Otimizacao"),
-            ("blindagem", "  Blindagem & Erro 17"),
-            ("dicas", "  Calibrador de Tempo"),
+            ("telemetria", "  📊  Scan & Benchmark"),
+            ("downloads",  "  📥  Downloads Diretos"),
+            ("perfis",     "  ⚡  Perfis 1-Clique"),
+            ("painel",     "  📦  Painel da Instalacao"),
+            ("instalador", "  🛠️  Instalador Local"),
+            ("curadoria",  "  🎨  Estilos & Curadoria"),
+            ("doutor",     "  🩺  Doutor & Quarentena"),
+            ("memoria",    "  🎮  VRAM & Otimizacao"),
+            ("blindagem",  "  🛡️  Blindagem & Erro 17"),
+            ("dicas",      "  ⏱️  Calibrador de Tempo"),
         ]
         for key, label in tabs:
-            b = ctk.CTkButton(nav, text=label, anchor="w", height=34, fg_color="transparent", hover_color=BG_ELEVATED, font=("Segoe UI", 13, "bold"), corner_radius=8, command=lambda k=key: self.show_tab(k))
-            b.pack(fill="x", padx=4, pady=2)
+            b = ctk.CTkButton(nav, text=label, anchor="w", height=36, fg_color="transparent", hover_color=BG_ELEVATED, font=("Segoe UI", 13, "bold"), corner_radius=8, command=lambda k=key: self.show_tab(k))
+            b.pack(fill="x", padx=6, pady=4)
             self.nav_buttons[key] = b
 
         footer = ctk.CTkFrame(self.sidebar, fg_color="#0A0E17", corner_radius=0)
         footer.grid(row=2, column=0, sticky="ew", pady=(4, 0))
-        ctk.CTkButton(footer, text="🔄 Verificar Atualizacoes", height=28, fg_color="#1D2B44", hover_color="#283C5E", font=("Segoe UI", 11, "bold"), corner_radius=8, command=lambda: self._check_app_update(silent=False)).pack(fill="x", padx=12, pady=(8, 3))
-        ctk.CTkButton(footer, text="⭐ Apoiar (LivePix)", height=28, fg_color="#6366F1", hover_color="#4F46E5", font=("Segoe UI", 11, "bold"), corner_radius=8, command=self._open_pix_modal).pack(fill="x", padx=12, pady=3)
-        fw_txt = "🛡️ Firewall: Autorizado" if is_admin() else "⚡ Liberar Firewall (UAC)"
-        ctk.CTkButton(footer, text=fw_txt, height=28, fg_color=ACCENT_EMERALD if is_admin() else ACCENT_AMBER, font=("Segoe UI", 11, "bold"), corner_radius=8, command=self._ask_admin).pack(fill="x", padx=12, pady=3)
+        self.btn_upd_footer = ctk.CTkButton(footer, text="🔄  Verificar Atualizacoes", height=32, fg_color="#1D2B44", hover_color="#283C5E", font=("Segoe UI", 11, "bold"), corner_radius=8, command=lambda: self._check_app_update(silent=False)); self.btn_upd_footer.pack(fill="x", padx=12, pady=(10, 5))
+        ctk.CTkButton(footer, text="⭐  Apoiar (LivePix)", height=32, fg_color="#6366F1", hover_color="#4F46E5", font=("Segoe UI", 11, "bold"), corner_radius=8, command=self._open_pix_modal).pack(fill="x", padx=12, pady=5)
+        fw_txt = "🛡️  Firewall: Autorizado" if is_admin() else "⚡  Liberar Firewall (UAC)"
+        ctk.CTkButton(footer, text=fw_txt, height=32, fg_color=ACCENT_EMERALD if is_admin() else ACCENT_AMBER, font=("Segoe UI", 11, "bold"), corner_radius=8, command=self._ask_admin).pack(fill="x", padx=12, pady=5)
         if HAS_TRAY:
-            ctk.CTkButton(footer, text="🕒 Minimizar p/ Relogio", height=28, fg_color="#1D2538", hover_color="#2A3550", font=("Segoe UI", 11, "bold"), corner_radius=8, command=self.minimize_to_tray).pack(fill="x", padx=12, pady=(3, 8))
+            ctk.CTkButton(footer, text="🕒  Minimizar p/ Relogio", height=32, fg_color="#1D2538", hover_color="#2A3550", font=("Segoe UI", 11, "bold"), corner_radius=8, command=self.minimize_to_tray).pack(fill="x", padx=12, pady=(5, 10))
 
         self.content = ctk.CTkFrame(self, fg_color=BG_ROOT, corner_radius=0)
         self.content.grid(row=0, column=1, sticky="nsew", padx=20, pady=14)
@@ -174,7 +178,7 @@ class RDR2ModStudioApp(ctk.CTk):
         self.btn_do_upd.pack(side="right", padx=4, pady=8)
 
         self.frames = {}
-        self._build_telemetria(); self._build_downloads(); self._build_perfis(); self._build_rede()
+        self._build_telemetria(); self._build_downloads(); self._build_perfis()
         self._build_painel(); self._build_instalador(); self._build_curadoria()
         self._build_doutor(); self._build_memoria(); self._build_blindagem(); self._build_dicas()
 
@@ -211,7 +215,7 @@ class RDR2ModStudioApp(ctk.CTk):
         ctk.CTkLabel(cn, text="Integracao Nexus Mods (API v3 + Fallback v1):", font=("Segoe UI", 14, "bold"), text_color=ACCENT_AMBER).pack(anchor="w", padx=16, pady=(12, 4))
         rn = ctk.CTkFrame(cn, fg_color="transparent"); rn.pack(fill="x", padx=16, pady=(0, 8))
         self.entry_nexus_key = ctk.CTkEntry(rn, height=34, show="*", placeholder_text="Cole sua Personal API Key do Nexus Mods (Perfil > API Keys)")
-        self.entry_nexus_key.insert(0, self.nexus_api_key); self.entry_nexus_key.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        self.entry_nexus_key.insert(0, self.nexus_api_key); self.entry_nexus_key.pack(side="left", fill="x", expand=True, padx=(0, 12))
         ctk.CTkButton(rn, text="Salvar & Validar", width=130, height=34, fg_color="#2563EB", command=self._save_validate_nexus).pack(side="left")
         self.lbl_nexus_acc = ctk.CTkLabel(cn, text="Sem API Key configurada (Mods em Alta e Changelogs ja funcionam sem chave!).", font=("Segoe UI", 11), text_color=TEXT_MUTED)
         self.lbl_nexus_acc.pack(anchor="w", padx=16, pady=(0, 10))
@@ -297,7 +301,7 @@ class RDR2ModStudioApp(ctk.CTk):
             tb.insert("1.0", info.get("summary") or "Sem changelog publico retornado.")
         tb.configure(state="disabled")
         rb = ctk.CTkFrame(m, fg_color="transparent"); rb.pack(fill="x", padx=18, pady=(6, 14))
-        ctk.CTkButton(rb, text="⬇ Baixar Direto", height=34, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), command=lambda: [m.destroy(), self._dl_nexus_direct(mod_id, mod_name)]).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(rb, text="⬇ Baixar Direto", height=34, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), command=lambda: [m.destroy(), self._dl_nexus_direct(mod_id, mod_name)]).pack(side="left", padx=(0, 12))
         ctk.CTkButton(rb, text="Abrir Files (nxm://)", height=34, fg_color="#2563EB", command=lambda: webbrowser.open(nexus_mod_files_page(mod_id))).pack(side="left")
 
     def _dl_nexus_direct(self, mod_id: int, mod_name: str):
@@ -402,7 +406,7 @@ class RDR2ModStudioApp(ctk.CTk):
         ctk.CTkLabel(self.card_hw, text="Silicio Detectado:", font=("Segoe UI", 15, "bold"), text_color="#38BDF8").pack(anchor="w", padx=18, pady=(12, 4))
         self.lbl_hw_specs = ctk.CTkLabel(self.card_hw, text="Escaneando...", font=("Segoe UI", 13), justify="left"); self.lbl_hw_specs.pack(anchor="w", padx=18, pady=(0, 10))
         rhw = ctk.CTkFrame(self.card_hw, fg_color="transparent"); rhw.pack(fill="x", padx=18, pady=(0, 12))
-        self.btn_auto_tune = ctk.CTkButton(rhw, text="⚡ Calibrar Hardware", height=38, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), corner_radius=8, command=self._apply_auto_hw_tune); self.btn_auto_tune.pack(side="left", padx=(0, 8))
+        self.btn_auto_tune = ctk.CTkButton(rhw, text="⚡ Calibrar Hardware", height=38, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), corner_radius=8, command=self._apply_auto_hw_tune); self.btn_auto_tune.pack(side="left", padx=(0, 12))
         ctk.CTkButton(rhw, text="Reescanear", height=38, fg_color=BG_ELEVATED, font=("Segoe UI", 12), corner_radius=8, command=self.refresh_telemetria).pack(side="left")
 
         cb = ctk.CTkFrame(f, fg_color=BG_CARD, corner_radius=12, border_width=1, border_color=BORDER_SUBTLE); cb.pack(fill="x", pady=6)
@@ -415,10 +419,19 @@ class RDR2ModStudioApp(ctk.CTk):
         ctk.CTkLabel(cd, text="Relatorio Completo:", font=("Segoe UI", 14, "bold"), text_color="#60A5FA").pack(anchor="w", padx=18, pady=(12, 6))
         self.txt_diag = ctk.CTkTextbox(cd, height=180, font=("Consolas", 12), fg_color="#090D16", text_color="#E2E8F0"); self.txt_diag.pack(fill="x", padx=18, pady=(0, 10))
         rexp = ctk.CTkFrame(cd, fg_color="transparent"); rexp.pack(fill="x", padx=18, pady=(0, 14))
-        ctk.CTkButton(rexp, text="📋 Copiar Texto", height=34, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), command=self._copy_bench_text).pack(side="left", padx=(0, 8))
-        ctk.CTkButton(rexp, text="📸 Gerar Card PNG", height=34, fg_color="#6366F1", font=("Segoe UI", 12, "bold"), command=self._export_bench_png).pack(side="left", padx=(0, 8))
-        ctk.CTkButton(rexp, text="🗑️ Limpar Relatorio", height=34, fg_color="#DC2626", hover_color="#991B1B", font=("Segoe UI", 12, "bold"), command=self._clear_bench_session).pack(side="left", padx=(0, 8))
-        self.btn_upgrade_link = ctk.CTkButton(rexp, text="🛒 Upgrade", height=34, fg_color="#D97706", font=("Segoe UI", 12, "bold"), command=lambda: webbrowser.open(getattr(self, "current_upgrade_url", "")))
+        ctk.CTkButton(rexp, text="📋 Copiar Texto", height=34, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), command=self._copy_bench_text).pack(side="left", padx=(0, 12))
+        ctk.CTkButton(rexp, text="📸 Gerar Card PNG", height=34, fg_color="#6366F1", font=("Segoe UI", 12, "bold"), command=self._export_bench_png).pack(side="left", padx=(0, 12))
+        ctk.CTkButton(rexp, text="🗑️ Limpar Relatorio", height=34, fg_color="#DC2626", hover_color="#991B1B", font=("Segoe UI", 12, "bold"), command=self._clear_bench_session).pack(side="left", padx=(0, 12))
+        self.btn_upgrade_link = ctk.CTkButton(rexp, text="🛒 Upgrade", height=34, fg_color="#D97706", font=("Segoe UI", 12, "bold"), command=lambda: open_hardware_deal("gpu" if "gpu" in str(getattr(self, "current_upgrade_title", "")).lower() else "ram"))
+
+        self.upg_box = ctk.CTkFrame(f, fg_color=BG_CARD, corner_radius=12, border_width=1, border_color=BORDER_SUBTLE)
+        self.upg_box.pack(fill="x", pady=8)
+        self.lbl_upg_title = ctk.CTkLabel(self.upg_box, text="💡 Sugestoes de Upgrade p/ Modpacks no RDR2 (Pre-Analise):", font=("Segoe UI", 14, "bold"), text_color="#F59E0B")
+        self.lbl_upg_title.pack(anchor="w", padx=18, pady=(12, 4))
+        self.lbl_upg_sub = ctk.CTkLabel(self.upg_box, text="Baseado no seu hardware atual. Rode o Gravador acima para o veredito real em jogo!", font=("Segoe UI", 11), text_color=TEXT_MUTED)
+        self.lbl_upg_sub.pack(anchor="w", padx=18, pady=(0, 8))
+        self.upg_rows_frame = ctk.CTkFrame(self.upg_box, fg_color="transparent")
+        self.upg_rows_frame.pack(fill="x", padx=14, pady=(0, 10))
 
     def refresh_telemetria(self):
         hw = scan_full_hardware(); self.last_hw_obj = hw
@@ -426,15 +439,20 @@ class RDR2ModStudioApp(ctk.CTk):
         self.btn_auto_tune.configure(text=f"⚡ Calibrar para {hw['preset_name']}", fg_color=hw['preset_color'])
         if not self.last_diag_obj:
             saved = benchmark_engine.load_last_saved()
-            if saved: self.last_diag_obj = saved["diag"]; self._render_diag_box(self.last_diag_obj, saved.get("hw", hw))
+            if saved:
+                self.last_diag_obj = saved["diag"]
+                self._render_diag_box(self.last_diag_obj, saved.get("hw", hw))
+            else:
+                self._refresh_upg_cards(hw, diag=None)
 
     def _render_diag_box(self, diag, hw):
         asis, lmls = get_active_mods(self.game_dir)
         self.txt_diag.delete("1.0", "end"); self.txt_diag.insert("1.0", format_pretty_report(diag, hw, len(asis), len(lmls)))
         if diag.get("upgrade"):
-            t, u = diag["upgrade"]; self.current_upgrade_url = u
+            t, u = diag["upgrade"]; self.current_upgrade_url = u; self.current_upgrade_title = t
             self.btn_upgrade_link.configure(text=f"🛒 {t}"); self.btn_upgrade_link.pack(side="left")
         else: self.btn_upgrade_link.pack_forget()
+        self._refresh_upg_cards(hw, diag=diag)
 
     def _apply_auto_hw_tune(self):
         hw = self.last_hw_obj or scan_full_hardware()
@@ -465,7 +483,7 @@ class RDR2ModStudioApp(ctk.CTk):
         ctk.CTkLabel(f, text="Perfis de Mods 1-Clique", font=("Segoe UI", 24, "bold")).pack(anchor="w", pady=(0, 8))
         cs = ctk.CTkFrame(f, fg_color=BG_CARD, corner_radius=12); cs.pack(fill="x", pady=6)
         row = ctk.CTkFrame(cs, fg_color="transparent"); row.pack(fill="x", padx=18, pady=14)
-        self.entry_prof = ctk.CTkEntry(row, height=36, font=("Segoe UI", 13)); self.entry_prof.insert(0, "Live Estavel"); self.entry_prof.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        self.entry_prof = ctk.CTkEntry(row, height=36, font=("Segoe UI", 13)); self.entry_prof.insert(0, "Live Estavel"); self.entry_prof.pack(side="left", fill="x", expand=True, padx=(0, 12))
         ctk.CTkButton(row, text="💾 Salvar Perfil Atual", height=36, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), command=lambda: [messagebox.showinfo(APP_NAME, save_profile(self.entry_prof.get(), self.game_dir)[1]), self.refresh_perfis()]).pack(side="left")
         self.scroll_profs = ctk.CTkFrame(f, fg_color=BG_CARD, corner_radius=12); self.scroll_profs.pack(fill="x", pady=8)
 
@@ -494,12 +512,12 @@ class RDR2ModStudioApp(ctk.CTk):
             w = ctk.CTkLabel(box, text="---", font=("Segoe UI", 24, "bold"), text_color=col); w.pack(); setattr(self, attr, w)
         self.lbl_speed_status = ctk.CTkLabel(card, text="Clique para testar.", font=("Segoe UI", 13)); self.lbl_speed_status.pack(pady=(0, 8))
         rp = ctk.CTkFrame(card, fg_color="transparent"); rp.pack(fill="x", padx=18, pady=(0, 14))
-        ctk.CTkButton(rp, text="▶ Testar Multi-Thread", height=36, fg_color="#2563EB", font=("Segoe UI", 12, "bold"), command=self.refresh_rede).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(rp, text="▶ Testar Multi-Thread", height=36, fg_color="#2563EB", font=("Segoe UI", 12, "bold"), command=self.refresh_rede).pack(side="left", padx=(0, 12))
         ctk.CTkButton(rp, text="Flush DNS", height=36, fg_color=BG_ELEVATED, command=lambda: [flush_network_cache(), messagebox.showinfo(APP_NAME, "Cache DNS limpo!")]).pack(side="left")
         cdns = ctk.CTkFrame(f, fg_color=BG_CARD, corner_radius=12); cdns.pack(fill="x", pady=8)
         rdns = ctk.CTkFrame(cdns, fg_color="transparent"); rdns.pack(fill="x", padx=18, pady=14)
-        ctk.CTkButton(rdns, text="Cloudflare (1.1.1.1)", height=36, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), command=lambda: self._set_dns("1.1.1.1", "1.0.0.1")).pack(side="left", padx=(0, 8))
-        ctk.CTkButton(rdns, text="Google (8.8.8.8)", height=36, fg_color="#2563EB", font=("Segoe UI", 12, "bold"), command=lambda: self._set_dns("8.8.8.8", "8.8.4.4")).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(rdns, text="Cloudflare (1.1.1.1)", height=36, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), command=lambda: self._set_dns("1.1.1.1", "1.0.0.1")).pack(side="left", padx=(0, 12))
+        ctk.CTkButton(rdns, text="Google (8.8.8.8)", height=36, fg_color="#2563EB", font=("Segoe UI", 12, "bold"), command=lambda: self._set_dns("8.8.8.8", "8.8.4.4")).pack(side="left", padx=(0, 12))
         ctk.CTkButton(rdns, text="Voltar Automatico (DHCP)", height=36, fg_color="#475569", command=self._reset_dns).pack(side="left")
 
     def refresh_rede(self):
@@ -523,12 +541,12 @@ class RDR2ModStudioApp(ctk.CTk):
         ctk.CTkLabel(f, text="Painel da Instalacao", font=("Segoe UI", 24, "bold")).pack(anchor="w", pady=(0, 8))
         c = ctk.CTkFrame(f, fg_color=BG_CARD, corner_radius=12); c.pack(fill="x", pady=6)
         row = ctk.CTkFrame(c, fg_color="transparent"); row.pack(fill="x", padx=18, pady=14)
-        self.entry_game = ctk.CTkEntry(row, height=36); self.entry_game.insert(0, self.game_dir); self.entry_game.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        self.entry_game = ctk.CTkEntry(row, height=36); self.entry_game.insert(0, self.game_dir); self.entry_game.pack(side="left", fill="x", expand=True, padx=(0, 12))
         ctk.CTkButton(row, text="Auto-Detectar", width=120, height=36, fg_color="#2563EB", command=self._auto_find_game).pack(side="left", padx=4)
         ctk.CTkButton(row, text="Procurar...", width=95, height=36, fg_color=BG_ELEVATED, command=self._browse_game).pack(side="left")
         self.health_frame = ctk.CTkFrame(f, fg_color=BG_CARD, corner_radius=12); self.health_frame.pack(fill="x", pady=6)
         acts = ctk.CTkFrame(f, fg_color="transparent"); acts.pack(fill="x", pady=8)
-        ctk.CTkButton(acts, text="Sincronizar ModManager", height=36, fg_color="#2563EB", command=lambda: messagebox.showinfo(APP_NAME, f"{fix_modmanager_path(self.game_dir)} configs atualizadas.")).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(acts, text="Sincronizar ModManager", height=36, fg_color="#2563EB", command=lambda: messagebox.showinfo(APP_NAME, f"{fix_modmanager_path(self.game_dir)} configs atualizadas.")).pack(side="left", padx=(0, 12))
         ctk.CTkButton(acts, text="Abrir Pasta RDR2", height=36, fg_color=BG_ELEVATED, command=lambda: subprocess.Popen(["explorer", self.game_dir])).pack(side="left", padx=4)
         ctk.CTkButton(acts, text="Abrir ModManager", height=36, fg_color=BG_ELEVATED, command=self._open_mm).pack(side="left", padx=4)
         self.lbl_painel_stats = ctk.CTkLabel(f, text="", font=("Segoe UI", 13), text_color=TEXT_MUTED); self.lbl_painel_stats.pack(anchor="w", pady=6)
@@ -560,7 +578,7 @@ class RDR2ModStudioApp(ctk.CTk):
         ctk.CTkLabel(f, text="Instalador Local (.zip / .rar / .7z)", font=("Segoe UI", 24, "bold")).pack(anchor="w", pady=(0, 8))
         c = ctk.CTkFrame(f, fg_color=BG_CARD, corner_radius=12); c.pack(fill="x", pady=4)
         row = ctk.CTkFrame(c, fg_color="transparent"); row.pack(fill="x", padx=16, pady=(12, 6))
-        self.entry_mods = ctk.CTkEntry(row, height=36); self.entry_mods.insert(0, self.mods_dir); self.entry_mods.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        self.entry_mods = ctk.CTkEntry(row, height=36); self.entry_mods.insert(0, self.mods_dir); self.entry_mods.pack(side="left", fill="x", expand=True, padx=(0, 12))
         ctk.CTkButton(row, text="Escolher...", width=105, height=36, fg_color=BG_ELEVATED, command=self._browse_mods).pack(side="left")
         ctk.CTkSwitch(c, text="Modo Live Seguro (bloqueia mods +18, RDO e 'stream' solto)", variable=self.live_mode_var, font=("Segoe UI", 12), command=self._persist_cfg).pack(anchor="w", padx=16, pady=(0, 10))
         btns = ctk.CTkFrame(f, fg_color="transparent"); btns.pack(fill="x", pady=6)
@@ -642,6 +660,71 @@ class RDR2ModStudioApp(ctk.CTk):
             self.refresh_doutor()
 
 
+
+    def _refresh_upg_cards(self, hw, diag=None):
+        if not hasattr(self, "upg_rows_frame"): return
+        for w in self.upg_rows_frame.winfo_children(): w.destroy()
+
+        ram_tot = hw.get("ram_tot", 16)
+        vram = hw.get("vram", 6)
+        gargalos_comps = [g.get("component", "").lower() for g in (diag.get("gargalos", []) if diag else [])]
+
+        if diag:
+            if diag.get("gargalos"):
+                self.upg_box.configure(border_color="#F43F5E", border_width=2)
+                self.lbl_upg_title.configure(text="⚠️ VEREDITO POS-BENCHMARK: Gargalo Detectado! Upgrade Recomendado:", text_color="#F43F5E")
+                self.lbl_upg_sub.configure(text=diag.get("resumo", "Sessao apresentou gargalos reais durante o jogo."))
+            else:
+                self.upg_box.configure(border_color="#10B981", border_width=1)
+                self.lbl_upg_title.configure(text="✅ VEREDITO POS-BENCHMARK: Sessao Equilibrada!", text_color="#10B981")
+                self.lbl_upg_sub.configure(text="Seu PC rodou liso! Opcoes abaixo sao upgrades opcionais para texturas 2K/4K:")
+        else:
+            self.upg_box.configure(border_color=BORDER_SUBTLE, border_width=1)
+            self.lbl_upg_title.configure(text="💡 Sugestoes de Upgrade p/ Modpacks no RDR2 (Pre-Analise):", text_color="#F59E0B")
+            self.lbl_upg_sub.configure(text=f"Analise inicial do seu PC ({ram_tot} GB RAM | {vram} GB VRAM). Rode o Gravador para o veredito real!")
+
+        # Montar recomendacoes conforme hardware + gargalos
+        items = []
+        if ram_tot < 32 or any("ram" in c for c in gargalos_comps):
+            is_alert = any("ram" in c for c in gargalos_comps)
+            desc = "ALERTA NO BENCHMARK: Pico alto de RAM! 32 GB elimina travamentos em cidades." if is_alert else f"Voce tem {ram_tot} GB. Modpacks pesados (WhyEm + 4K) se beneficiam muito de 32 GB."
+            items.append(("ram", AFFILIATE_LINKS["ram"]["title"], desc, is_alert))
+        if vram <= 8 or any("vram" in c for c in gargalos_comps):
+            is_alert = any("vram" in c for c in gargalos_comps)
+            desc = "ALERTA NO BENCHMARK: Oscilacoes de Frame Pacing! GPU 8–12 GB+ traz folga em Ultra." if is_alert else f"Sua GPU tem {vram} GB VRAM. Ideal para 1080p; para 2K/4K + ReShade considere 8–12 GB+."
+            items.append(("gpu", AFFILIATE_LINKS["gpu"]["title"], desc, is_alert))
+            items.append(("gpu_amd", AFFILIATE_LINKS["gpu_amd"]["title"], AFFILIATE_LINKS["gpu_amd"]["desc"], False))
+        items.append(("ssd", AFFILIATE_LINKS["ssd"]["title"], AFFILIATE_LINKS["ssd"]["desc"], False))
+
+        for cat_key, title, desc, is_alert in items:
+            row_bg = "#2A121C" if is_alert else "#10192A"
+            row_f = ctk.CTkFrame(self.upg_rows_frame, fg_color=row_bg, corner_radius=8)
+            row_f.pack(fill="x", pady=4)
+
+            info_f = ctk.CTkFrame(row_f, fg_color="transparent")
+            info_f.pack(side="left", fill="x", expand=True, padx=12, pady=8)
+            prefix = "🔥 [PRIORIDADE] " if is_alert else "• "
+            t_col = "#FDA4AF" if is_alert else "#E2E8F0"
+            ctk.CTkLabel(info_f, text=f"{prefix}{title}", font=("Segoe UI", 12, "bold"), text_color=t_col).pack(anchor="w")
+            ctk.CTkLabel(info_f, text=desc, font=("Segoe UI", 11), text_color=TEXT_MUTED).pack(anchor="w")
+
+            btn_f = ctk.CTkFrame(row_f, fg_color="transparent")
+            btn_f.pack(side="right", padx=10, pady=8)
+            _b = ctk.CTkButton(btn_f, text="🛒 Mais Barato", width=168, height=32, fg_color="#10B981", hover_color="#059669", text_color="#FFFFFF", font=("Segoe UI", 11, "bold"))
+            def _ao_clicar(k=cat_key, btn=_b):
+                btn.configure(text="Buscando menor preco...", state="disabled")
+                def _fim(deal):
+                    lojas = {"amazon": "Amazon", "shopee": "Shopee", "mercadolivre": "M. Livre"}
+                    st_nm = lojas.get(str(deal.get("store") or "").lower(), "Loja")
+                    pr = float(deal.get("price") or 0.0)
+                    txt = f"✅ {st_nm} • R$ {pr:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") if pr > 0 else f"🔗 Aberto na {st_nm}"
+                    self.after(0, lambda: btn.configure(text=txt, state="normal"))
+                open_hardware_deal(k, "", on_done=_fim)
+            _b.configure(command=_ao_clicar)
+            _b.pack(side="left", padx=(5, 4))
+            _bml = ctk.CTkButton(btn_f, text="M. Livre", width=78, height=32, fg_color="#EAB308", hover_color="#CA8A04", text_color="#000000", font=("Segoe UI", 11, "bold"), command=lambda k=cat_key: open_hardware_deal(k, "mercadolivre"))
+            _bml.pack(side="left", padx=(0, 5))
+
     def _clear_bench_session(self):
         from core.settings import get_data_dir
         self.last_diag_obj = None
@@ -650,6 +733,9 @@ class RDR2ModStudioApp(ctk.CTk):
         if hasattr(self, "btn_upgrade_link"):
             self.btn_upgrade_link.pack_forget()
         try:
+            try:
+                if benchmark_engine.last_json.exists(): benchmark_engine.last_json.unlink()
+            except Exception: pass
             for f in get_data_dir().glob("*bench*"):
                 try: f.unlink()
                 except Exception: pass
@@ -662,13 +748,13 @@ class RDR2ModStudioApp(ctk.CTk):
         hdr = ctk.CTkFrame(f, fg_color="transparent"); hdr.pack(fill="x", pady=(0, 4))
         ctk.CTkLabel(hdr, text="Doutor de Erros & Quarentena", font=("Segoe UI", 24, "bold")).pack(side="left")
         ctk.CTkButton(hdr, text="Reanalisar", width=95, height=32, fg_color="#2563EB", command=self.refresh_doutor).pack(side="right", padx=(4, 0))
-        ctk.CTkButton(hdr, text="📂 Cofre de Saves", width=120, height=32, fg_color=BG_ELEVATED, font=("Segoe UI", 11), command=self._open_vault_folder).pack(side="right", padx=4)
-        ctk.CTkButton(hdr, text="🩺 Auditar & Auto-Corrigir Pastas", height=32, fg_color=ACCENT_EMERALD, font=("Segoe UI", 11, "bold"), command=self._run_sanitizer).pack(side="right", padx=4)
+        ctk.CTkButton(hdr, text="📂 Cofre de Saves", width=120, height=32, fg_color=BG_ELEVATED, font=("Segoe UI", 11), command=self._open_vault_folder).pack(side="right", padx=6)
+        ctk.CTkButton(hdr, text="🩺 Auditar & Auto-Corrigir Pastas", height=32, fg_color=ACCENT_EMERALD, font=("Segoe UI", 11, "bold"), command=self._run_sanitizer).pack(side="right", padx=6)
 
         cs = ctk.CTkFrame(f, fg_color="#241B12", corner_radius=10, border_width=1, border_color="#D97706"); cs.pack(fill="x", pady=(4, 8))
         ctk.CTkLabel(cs, text="🛠️ Emergencia: Bug da Missao da Sadie (Epilogo)", font=("Segoe UI", 13, "bold"), text_color=ACCENT_AMBER).pack(anchor="w", padx=14, pady=(8, 2))
         rs = ctk.CTkFrame(cs, fg_color="transparent"); rs.pack(fill="x", padx=14, pady=(0, 8))
-        ctk.CTkButton(rs, text="Ativar Reparo Sadie", height=30, fg_color=ACCENT_AMBER, font=("Segoe UI", 11, "bold"), command=self._run_sadie_fix).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(rs, text="Ativar Reparo Sadie", height=30, fg_color=ACCENT_AMBER, font=("Segoe UI", 11, "bold"), command=self._run_sadie_fix).pack(side="left", padx=(0, 12))
         ctk.CTkButton(rs, text="Restaurar Mods (Apos Missao)", height=30, fg_color=ACCENT_EMERALD, font=("Segoe UI", 11, "bold"), command=self._restore_sadie_fix).pack(side="left")
 
         self.scroll_doutor = ctk.CTkScrollableFrame(f, fg_color=BG_CARD, corner_radius=12, height=175); self.scroll_doutor.pack(fill="x", pady=(0, 8))
@@ -746,7 +832,7 @@ class RDR2ModStudioApp(ctk.CTk):
         self.lbl_shield_status = ctk.CTkLabel(ca, text="...", font=("Segoe UI", 15, "bold")); self.lbl_shield_status.pack(anchor="w", padx=16, pady=(12, 4))
         self.lbl_rdr2_status = ctk.CTkLabel(ca, text="", font=("Segoe UI", 12), text_color=TEXT_MUTED); self.lbl_rdr2_status.pack(anchor="w", padx=16, pady=(0, 10))
         rb = ctk.CTkFrame(ca, fg_color="transparent"); rb.pack(fill="x", padx=16, pady=(0, 12))
-        ctk.CTkButton(rb, text="1. Abrir Jogo Livre", height=38, fg_color=ACCENT_AMBER, font=("Segoe UI", 12, "bold"), command=self._launch_free).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(rb, text="1. Abrir Jogo Livre", height=38, fg_color=ACCENT_AMBER, font=("Segoe UI", 12, "bold"), command=self._launch_free).pack(side="left", padx=(0, 12))
         ctk.CTkButton(rb, text="2. Ativar Agora", height=38, fg_color=ACCENT_RED, font=("Segoe UI", 12, "bold"), command=self._shield_on).pack(side="left", padx=4)
         ctk.CTkButton(rb, text="3. Desativar + Destravar", height=38, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), command=self._shield_off).pack(side="left", padx=4)
         ctk.CTkSwitch(ca, text="Auto-Blindar sozinho 10s apos entrar no Modo Historia", variable=self.auto_arm_on_map, command=self._persist_cfg).pack(anchor="w", padx=16, pady=4)
@@ -819,17 +905,22 @@ class RDR2ModStudioApp(ctk.CTk):
         def on_res(has_upd, tag, url, notes, a_name, a_url, a_size):
             if has_upd:
                 self.latest_update_info = {"tag": tag, "url": url, "notes": notes, "asset_name": a_name, "asset_url": a_url, "asset_size": a_size}
-                self.after(0, lambda: self._show_update_banner(tag))
+                self.after(0, lambda t=tag: self._show_update_banner(t, auto_open=True))
             elif not silent:
                 self.after(0, lambda: messagebox.showinfo(APP_NAME, f"Voce ja esta na versao mais recente ({APP_VERSION})!"))
         check_for_updates(on_res)
 
-    def _show_update_banner(self, tag):
+    def _show_update_banner(self, tag, auto_open=False):
         self.lbl_upd.configure(text=f"🚀 Atualizacao disponivel: {tag} (voce esta na {APP_VERSION})")
         self.update_banner.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+        if hasattr(self, "btn_upd_footer"):
+            self.btn_upd_footer.configure(text=f"🚀 Atualizar p/ {tag}!", fg_color=ACCENT_EMERALD)
         if self.tray_icon:
             try: self.tray_icon.notify(f"Nova versao {tag} disponivel! Clique para atualizar.", APP_NAME)
             except Exception: pass
+        if auto_open and not getattr(self, "_auto_prompted_upd", False):
+            self._auto_prompted_upd = True
+            self.after(300, self._open_update_modal)
 
     def _open_update_modal(self):
         info = self.latest_update_info

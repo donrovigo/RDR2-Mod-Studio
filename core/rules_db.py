@@ -1,6 +1,6 @@
 GITHUB_REPO = "donrovigo/RDR2-Mod-Studio"
 APP_NAME = "RDR2 Mod Studio"
-APP_VERSION = "v1.5.0"
+APP_VERSION = "v1.6.0"
 
 DONATE_CONFIG = {
     "livepix_url": "https://livepix.gg/donrovigo",
@@ -9,10 +9,10 @@ DONATE_CONFIG = {
 }
 
 AFFILIATE_CONFIG = {
-    "tag_amazon": "donrovigo-20",
-    "link_ram_32gb": "https://www.amazon.com.br/s?k=memoria+ram+32gb+ddr4&tag=donrovigo-20",
-    "link_gpu_12gb": "https://www.amazon.com.br/s?k=rtx+4060+ti+16gb&tag=donrovigo-20",
-    "link_ssd_nvme": "https://www.amazon.com.br/s?k=ssd+nvme+1tb&tag=donrovigo-20"
+    "tag_amazon": "rdr2modstudioapp-20",
+    "link_ram_32gb": "https://www.amazon.com.br/s?k=memoria+ram+32gb+ddr4&tag=rdr2modstudioapp-20",
+    "link_gpu_12gb": "https://www.amazon.com.br/s?k=rtx+4060+ti+16gb&tag=rdr2modstudioapp-20",
+    "link_ssd_nvme": "https://www.amazon.com.br/s?k=ssd+nvme+1tb&tag=rdr2modstudioapp-20"
 }
 
 CONFLICT_GROUPS = [
@@ -31,13 +31,13 @@ CATEGORIES = {
 }
 
 GAMEPLAY_PRESETS = [
-    {"id": "entusiasta", "nome": "Entusiasta Ultra Pro (12 GB+ VRAM)", "tagline": "Fidelidade grafica maxima para PCs High-End", "impacto": "Alto consumo • 12 GB+ VRAM", "cor": "#A855F7",
+    {"id": "entusiasta", "nome": "Entusiasta Ultra Pro (12 GB+ VRAM)", "tagline": "Fidelidade grafica maxima para PCs High-End", "impacto": "Alto consumo â€¢ 12 GB+ VRAM", "cor": "#A855F7",
      "mods": [("Terrain Textures Overhaul (4K)", "Solo, lama e estradas em 4K."), ("Terrain Parallax Unblurred (TPU)", "Profundidade 3D no terreno."), ("VESTIGIA 2.0 / Visual Redemption", "Clima volumetrico e ceu 4K."), ("WhyEm's BloodBath (1.6)", "Volume maximo de sangue."), ("Gun Metal Rework PBR", "Acabamento metalico realista.")]},
     {"id": "imersivo", "nome": "O Pistoleiro Autentico", "tagline": "Imersao sem quebrar a campanha original", "impacto": "Baixo impacto", "cor": "#10B981",
      "mods": [("Smoking Complete", "Fumar livremente em qualquer acao."), ("Stash That Lantern", "Prender lanterna no cinto (R)."), ("Remove Satchel", "Ocultar bolsa tiracolo."), ("Immersive Scenarios", "Sentar e interagir como NPC."), ("Longer Days", "Dia longo e noite rapida."), ("Masked", "Mascara funcional contra a lei.")]},
     {"id": "combate", "nome": "Realismo Brutal & Sobrevivencia", "tagline": "Fisica de tiros, duelos e emboscadas", "impacto": "Medio impacto de CPU", "cor": "#EF4444",
      "mods": [("Ped Damage Overhaul (PDO)", "Reacoes realistas aos tiros."), ("WhyEm's BloodCrave (1.2)", "Sangue realista equilibrado."), ("Immersive Duels", "Duelos de saque rapido."), ("Bandit Hideouts", "140+ esconderijos."), ("Gun Tricks", "Giros de revolver.")]},
-    {"id": "streamer", "nome": "Streamer & 60 FPS Estavel", "tagline": "Foco em estabilidade para OBS e 6 GB VRAM", "impacto": "Leve • Anti-travamento", "cor": "#3B82F6",
+    {"id": "streamer", "nome": "Streamer & 60 FPS Estavel", "tagline": "Foco em estabilidade para OBS e 6 GB VRAM", "impacto": "Leve â€¢ Anti-travamento", "cor": "#3B82F6",
      "mods": [("Map Redesign (Dark)", "Mapa escuro e limpo."), ("Colorful Weapon Icons", "Icones coloridos na roda."), ("Clear Dead-Eye", "Sem filtro amarelo forte."), ("Fearless Horses", "Cavalo nao te derruba facil."), ("Infinite Satchel Size", "Inventario ilimitado sem RDO.")]}
 ]
 

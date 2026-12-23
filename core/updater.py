@@ -10,7 +10,7 @@ from pathlib import Path
 from core.rules_db import GITHUB_REPO, APP_VERSION
 from core.settings import get_data_dir
 
-UA = "RDR2ModStudio-Updater/1.4.0"
+UA = f"RDR2ModStudio-Updater/{APP_VERSION}"
 
 def _parse_ver(tag: str):
     nums = [int(x) for x in re.findall(r"\d+", tag or "0")]
@@ -113,7 +113,7 @@ def download_update_asset(asset_url: str, asset_name: str, progress_cb=None) -> 
 def launch_update_installer(installer_path: Path):
     backup_current_build()
     if "setup" in installer_path.name.lower():
-        subprocess.Popen([str(installer_path), "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"])
+        subprocess.Popen([str(installer_path), "/SILENT", "/CLOSEAPPLICATIONS", "/FORCECLOSEAPPLICATIONS"])
     else:
         subprocess.Popen([str(installer_path)])
 

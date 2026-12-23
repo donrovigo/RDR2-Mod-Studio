@@ -1,5 +1,5 @@
 #define MyAppName "RDR2 Mod Studio"
-#define MyAppVersion "1.5.0"
+#define MyAppVersion "1.6.0"
 #define MyAppPublisher "donrovigo"
 #define MyAppURL "https://github.com/donrovigo/RDR2-Mod-Studio"
 #define MyAppExeName "RDR2_ModStudio.exe"
@@ -38,7 +38,7 @@ Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall
 
 [Code]
 // Permite qualquer lugar no PC, BLOQUEANDO APENAS Windows e Pasta do Jogo

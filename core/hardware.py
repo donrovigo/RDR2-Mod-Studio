@@ -152,10 +152,10 @@ class TelemetryBenchmark:
         avg_ram = round(sum(s["ram_load"] for s in self.samples) / len(self.samples), 1) if self.samples else 0
         min_free = round(self.min_ram_free, 1) if self.min_ram_free < 99 else 0.0
         reasons, upgrade_sug = [], None
-        if self.peak_ram_load >= 90:
-            reasons.append({"component": "Memoria RAM", "gravidade": "ALTA", "diagnostico": f"Pico de {self.peak_ram_load}% (minimo {min_free} GB livres).", "acao": "Feche abas do navegador antes da live ou considere 32 GB RAM."})
+        if self.peak_ram_load >= 85:
+            reasons.append({"component": "Memoria RAM", "gravidade": ("ALTA" if self.peak_ram_load >= 90 else "MEDIA"), "diagnostico": f"Pico de {self.peak_ram_load}% (minimo {min_free} GB livres).", "acao": "Feche abas do navegador antes da live ou considere 32 GB RAM."})
             upgrade_sug = ("Upgrade Recomendado: Kit 32 GB RAM", AFFILIATE_CONFIG["link_ram_32gb"])
-        if self.stutter_events >= 4 and vram_gb <= 6:
+        if self.stutter_events >= 3 and vram_gb <= 6:
             reasons.append({"component": "VRAM / Frame Pacing", "gravidade": "MEDIA", "diagnostico": f"{self.stutter_events} oscilacoes >120ms na sessao em GPU de 6 GB.", "acao": "Mantenha Reflexos em High e Modo Tiroteio Liso ativo."})
             if not upgrade_sug: upgrade_sug = ("Upgrade Recomendado: GPU 12/16 GB VRAM", AFFILIATE_CONFIG["link_gpu_12gb"])
         status = "EXCELENTE" if not reasons else "ATENCAO"
