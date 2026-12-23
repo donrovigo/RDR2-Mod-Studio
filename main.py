@@ -710,7 +710,7 @@ class RDR2ModStudioApp(ctk.CTk):
 
             btn_f = ctk.CTkFrame(row_f, fg_color="transparent")
             btn_f.pack(side="right", padx=10, pady=8)
-            _b = ctk.CTkButton(btn_f, text="🛒 Mais Barato", width=168, height=32, fg_color="#10B981", hover_color="#059669", text_color="#FFFFFF", font=("Segoe UI", 11, "bold"))
+            _b = ctk.CTkButton(btn_f, text="🛒 Ver Mais Barato", width=215, height=32, fg_color="#10B981", hover_color="#059669", text_color="#FFFFFF", font=("Segoe UI", 11, "bold"))
             def _ao_clicar(k=cat_key, btn=_b):
                 btn.configure(text="Buscando menor preco...", state="disabled")
                 def _fim(deal):
@@ -721,9 +721,7 @@ class RDR2ModStudioApp(ctk.CTk):
                     self.after(0, lambda: btn.configure(text=txt, state="normal"))
                 open_hardware_deal(k, "", on_done=_fim)
             _b.configure(command=_ao_clicar)
-            _b.pack(side="left", padx=(5, 4))
-            _bml = ctk.CTkButton(btn_f, text="M. Livre", width=78, height=32, fg_color="#EAB308", hover_color="#CA8A04", text_color="#000000", font=("Segoe UI", 11, "bold"), command=lambda k=cat_key: open_hardware_deal(k, "mercadolivre"))
-            _bml.pack(side="left", padx=(0, 5))
+            _b.pack(side="left", padx=5)
 
     def _clear_bench_session(self):
         from core.settings import get_data_dir
