@@ -1,0 +1,13 @@
+build/
+dist/
+dist_installer/
+__pycache__/
+*.pyc
+*.pyo
+*.spec
+*.bak
+reports/
+profiles/
+settings.json
+translation_cache.json
+pending_nxm.txt
