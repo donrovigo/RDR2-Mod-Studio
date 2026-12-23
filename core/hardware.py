@@ -14,38 +14,69 @@ CREATE_NO_WINDOW = 0x08000000
 
 def get_cpu_info():
     try:
-        cmd = ["wmic", "cpu", "get", "name,NumberOfCores,NumberOfLogicalProcessors", "/format:list"]
-        r = subprocess.run(cmd, capture_output=True, text=True, errors="ignore", creationflags=CREATE_NO_WINDOW)
-        name, cores, threads = "Processador", os.cpu_count() or 4, os.cpu_count() or 4
-        for line in r.stdout.splitlines():
-            if "Name=" in line: name = line.split("=", 1)[1].strip()
-            elif "NumberOfCores=" in line: cores = line.split("=", 1)[1].strip()
-            elif "NumberOfLogicalProcessors=" in line: threads = line.split("=", 1)[1].strip()
-        return f"{name} ({cores}C / {threads}T)"
+        import winreg
+        key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0")
+        name, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+        winreg.CloseKey(key)
+        name_clean = " ".join(name.split())
+        threads = os.cpu_count() or 4
+        return f"{name_clean} ({threads} Threads)"
     except Exception:
-        return f"Processador ({os.cpu_count()} Threads)"
+        import platform
+        threads = os.cpu_count() or 4
+        return f"{platform.processor() or 'Processador'} ({threads} Threads)"
 
 def get_gpu_info():
     try:
-        cmd = ["wmic", "path", "win32_VideoController", "get", "Name,AdapterRAM", "/format:list"]
-        r = subprocess.run(cmd, capture_output=True, text=True, errors="ignore", creationflags=CREATE_NO_WINDOW)
-        name, vram_bytes = "Placa de Video", 0
-        for line in r.stdout.splitlines():
-            if "Name=" in line and "Virtual" not in line: name = line.split("=", 1)[1].strip()
-            elif "AdapterRAM=" in line and vram_bytes == 0:
-                try: vram_bytes = int(line.split("=", 1)[1].strip())
-                except ValueError: pass
-        vram_gb = round(vram_bytes / (1024**3), 1)
-        if "2060" in name: vram_gb = 6.0
-        elif "3060" in name and vram_gb < 8: vram_gb = 12.0
-        elif "4060" in name: vram_gb = 8.0
-        elif "4070" in name: vram_gb = 12.0
-        elif "4080" in name: vram_gb = 16.0
-        elif "4090" in name: vram_gb = 24.0
-        elif vram_gb <= 0: vram_gb = 6.0
-        return name, vram_gb
+        r = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, errors="ignore", creationflags=CREATE_NO_WINDOW, timeout=3
+        )
+        if r.returncode == 0 and "," in r.stdout:
+            line = r.stdout.strip().splitlines()[0]
+            gname, mem_mb = [x.strip() for x in line.split(",", 1)]
+            return gname, round(float(mem_mb) / 1024.0, 1)
     except Exception:
-        return "NVIDIA GeForce RTX", 6.0
+        pass
+
+    try:
+        import winreg
+        base = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+        key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, base)
+        best_name, best_vram = None, 0.0
+        for i in range(15):
+            try:
+                sub_name = winreg.EnumKey(key, i)
+                if not sub_name.isdigit():
+                    continue
+                sub = winreg.OpenKey(key, sub_name)
+                try:
+                    desc, _ = winreg.QueryValueEx(sub, "DriverDesc")
+                    dl = desc.lower()
+                    if any(s in dl for s in ("basic", "virtual", "parsec", "citrix", "remote")):
+                        continue
+                    vram_gb = 4.0
+                    try:
+                        qmem, _ = winreg.QueryValueEx(sub, "HardwareInformation.qwMemorySize")
+                        if isinstance(qmem, bytes):
+                            qmem = int.from_bytes(qmem, "little")
+                        if isinstance(qmem, int) and qmem > 0:
+                            vram_gb = round(qmem / (1024 ** 3), 1)
+                    except Exception:
+                        pass
+                    if best_name is None or vram_gb > best_vram:
+                        best_name, best_vram = desc.strip(), vram_gb
+                finally:
+                    winreg.CloseKey(sub)
+            except OSError:
+                break
+        winreg.CloseKey(key)
+        if best_name:
+            return best_name, best_vram
+    except Exception:
+        pass
+
+    return "GPU Dedicada", 4.0
 
 def scan_full_hardware():
     cpu = get_cpu_info()

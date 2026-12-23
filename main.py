@@ -48,6 +48,8 @@ from core.detector import find_game_dir, check_base_health, fix_modmanager_path,
 from core.log_doctor import get_active_mods, analyze_system, quarantine_path, clean_shaders, list_quarantine_items, restore_quarantine_item
 from core.installer import deduplicate_and_organize, smart_install_folder, install_single_archive, pre_scan_conflicts
 from core.downloader import (GITHUB_TOOLS, CURATED_NEXUS_MODS, download_github_release_asset, parse_nxm_url, nexus_validate_key, nexus_download_file, nexus_mod_files_page, nexus_v3_trending, nexus_v3_changelogs, nexus_direct_download_main, NexusApiError)
+from core.sanitizer import audit_and_sanitize, get_vault_dir
+from core.affiliates import open_hardware_deal, AFFILIATE_LINKS
 from core.updater import check_for_updates, download_update_asset, launch_update_installer, open_release_page, restore_rollback_build
 from core.hardware import scan_full_hardware, benchmark_engine, format_pretty_report, generate_telemetry_png
 from core.profiles import list_profiles, save_profile, apply_profile
@@ -415,6 +417,7 @@ class RDR2ModStudioApp(ctk.CTk):
         rexp = ctk.CTkFrame(cd, fg_color="transparent"); rexp.pack(fill="x", padx=18, pady=(0, 14))
         ctk.CTkButton(rexp, text="📋 Copiar Texto", height=34, fg_color=ACCENT_EMERALD, font=("Segoe UI", 12, "bold"), command=self._copy_bench_text).pack(side="left", padx=(0, 8))
         ctk.CTkButton(rexp, text="📸 Gerar Card PNG", height=34, fg_color="#6366F1", font=("Segoe UI", 12, "bold"), command=self._export_bench_png).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(rexp, text="🗑️ Limpar Relatorio", height=34, fg_color="#DC2626", hover_color="#991B1B", font=("Segoe UI", 12, "bold"), command=self._clear_bench_session).pack(side="left", padx=(0, 8))
         self.btn_upgrade_link = ctk.CTkButton(rexp, text="🛒 Upgrade", height=34, fg_color="#D97706", font=("Segoe UI", 12, "bold"), command=lambda: webbrowser.open(getattr(self, "current_upgrade_url", "")))
 
     def refresh_telemetria(self):
@@ -599,11 +602,68 @@ class RDR2ModStudioApp(ctk.CTk):
             for n, d in preset["mods"]: ctk.CTkLabel(box, text=f"• {n}: {d}", font=("Segoe UI", 12), anchor="w").pack(fill="x", padx=12, pady=2)
 
     # ---------- DOUTOR & SADIE ----------
+
+    def _open_vault_folder(self):
+        import subprocess
+        v = get_vault_dir()
+        subprocess.Popen(["explorer", str(v)])
+
+    def _run_sanitizer(self):
+        from tkinter import messagebox
+        res = audit_and_sanitize(self.game_dir)
+        if not res.get("success"):
+            messagebox.showerror(APP_NAME, res.get("msg", "Erro ao executar auditoria."))
+            return
+        
+        acts = res.get("actions", [])
+        warns = res.get("warnings", [])
+        vault = res.get("vault_path", "")
+
+        msg = []
+        if vault:
+            msg.append(f"🛡️ Ponto de Restauracao criado no Cofre:\n{vault}\n(Seus saves e mods estao 100% protegidos!)\n")
+        
+        if acts:
+            msg.append(f"🔧 Arquivos Reorganizados ({len(acts)}):")
+            for a in acts[:12]:
+                msg.append(f" • {a}")
+            if len(acts) > 12:
+                msg.append(f" ... e mais {len(acts)-12} arquivos corrigidos.")
+        else:
+            msg.append("✅ Todas as pastas estao perfeitas! Zero arquivos fora do lugar.")
+
+        if warns:
+            msg.append("\n⚠️ Conflitos Identificados:")
+            for w in warns:
+                msg.append(f" • {w}")
+
+        messagebox.showinfo("Auditoria & Cofre de Saves", "\n".join(msg))
+        if hasattr(self, "refresh_doutor"):
+            self.refresh_doutor()
+
+
+    def _clear_bench_session(self):
+        from core.settings import get_data_dir
+        self.last_diag_obj = None
+        self.txt_diag.delete("1.0", "end")
+        self.lbl_bench_live.configure(text="Gravador Parado", text_color=TEXT_MUTED)
+        if hasattr(self, "btn_upgrade_link"):
+            self.btn_upgrade_link.pack_forget()
+        try:
+            for f in get_data_dir().glob("*bench*"):
+                try: f.unlink()
+                except Exception: pass
+        except Exception:
+            pass
+        self.refresh_telemetria()
+
     def _build_doutor(self):
         f = ctk.CTkFrame(self.content, fg_color="transparent"); self.frames["doutor"] = f
         hdr = ctk.CTkFrame(f, fg_color="transparent"); hdr.pack(fill="x", pady=(0, 4))
         ctk.CTkLabel(hdr, text="Doutor de Erros & Quarentena", font=("Segoe UI", 24, "bold")).pack(side="left")
-        ctk.CTkButton(hdr, text="Reanalisar", width=110, height=32, fg_color="#2563EB", command=self.refresh_doutor).pack(side="right")
+        ctk.CTkButton(hdr, text="Reanalisar", width=95, height=32, fg_color="#2563EB", command=self.refresh_doutor).pack(side="right", padx=(4, 0))
+        ctk.CTkButton(hdr, text="📂 Cofre de Saves", width=120, height=32, fg_color=BG_ELEVATED, font=("Segoe UI", 11), command=self._open_vault_folder).pack(side="right", padx=4)
+        ctk.CTkButton(hdr, text="🩺 Auditar & Auto-Corrigir Pastas", height=32, fg_color=ACCENT_EMERALD, font=("Segoe UI", 11, "bold"), command=self._run_sanitizer).pack(side="right", padx=4)
 
         cs = ctk.CTkFrame(f, fg_color="#241B12", corner_radius=10, border_width=1, border_color="#D97706"); cs.pack(fill="x", pady=(4, 8))
         ctk.CTkLabel(cs, text="🛠️ Emergencia: Bug da Missao da Sadie (Epilogo)", font=("Segoe UI", 13, "bold"), text_color=ACCENT_AMBER).pack(anchor="w", padx=14, pady=(8, 2))
@@ -912,3 +972,4 @@ class RDR2ModStudioApp(ctk.CTk):
 if __name__ == "__main__":
     app = RDR2ModStudioApp()
     app.mainloop()
+

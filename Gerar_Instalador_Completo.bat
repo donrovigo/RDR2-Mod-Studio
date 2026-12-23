@@ -1,5 +1,5 @@
 @echo off
-cd /d "D:\RDR2_ModStudio"
+cd /d "%~dp0"
 echo === 1. Conferindo bibliotecas ===
 python -m pip install --upgrade pyinstaller customtkinter==5.2.2 pillow pystray
 
@@ -33,7 +33,7 @@ if not "%ISCC%"=="" (
     echo.
     echo =======================================================================
     echo [SUCESSO] INSTALADOR PRONTO EM:
-    echo D:\RDR2_ModStudio\dist_installer\RDR2_ModStudio_Setup_v1.4.0.exe
+    echo D:\RDR2_ModStudio\dist_installer\RDR2_ModStudio_Setup_v1.5.0.exe
     echo =======================================================================
 ) else (
     echo [AVISO] Inno Setup 6 nao encontrado. Instale em https://jrsoftware.org/isdl.php e rode novamente.

@@ -1,6 +1,6 @@
 GITHUB_REPO = "donrovigo/RDR2-Mod-Studio"
 APP_NAME = "RDR2 Mod Studio"
-APP_VERSION = "v1.4.0"
+APP_VERSION = "v1.5.0"
 
 DONATE_CONFIG = {
     "livepix_url": "https://livepix.gg/donrovigo",
