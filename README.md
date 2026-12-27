@@ -71,7 +71,7 @@
 
 - Vem **desativada por padrão**.
 
-- Quando necessária, aguarda **10 segundos** após os scripts carregarem no Modo História e bloqueia apenas os executáveis do jogo (**OBS, Discord e navegador continuam 100% online**).
+- Quando necessária, aguarda **10 segundos** após o carregamento dos scripts no Modo História e bloqueia apenas os executáveis do jogo (**OBS, Discord e navegador continuam 100% online**).
 
 - Desativa automaticamente ao fechar o `RDR2.exe`.
 
