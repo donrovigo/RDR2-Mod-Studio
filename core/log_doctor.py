@@ -32,7 +32,7 @@ def list_quarantine_items(quarantine_root: str):
 
 def restore_quarantine_item(item_path: str, game_dir: str):
     src, g = Path(item_path), Path(game_dir)
-    if not src.exists(): return False, "Item nao encontrado na quarentena."
+    if not src.exists(): return False, "Item não encontrado na quarentena."
     if src.is_file():
         for sib in src.parent.glob(f"{src.stem}.*"):
             shutil.move(str(sib), str(g / sib.name))
@@ -67,16 +67,16 @@ def quarantine_path(src: str, quarantine_root: str):
 def analyze_system(game_dir: str, quarantine_dir: str):
     issues, g = [], Path(game_dir)
     if not g.exists():
-        return [{"level": "ERR", "title": "Pasta do jogo nao encontrada", "detail": "Selecione onde fica RDR2.exe.", "fix": None}]
+        return [{"level": "ERR", "title": "Pasta do jogo não encontrada", "detail": "Selecione onde fica RDR2.exe.", "fix": None}]
     for bad_q in ("_Quarentena", "Quarentena", "_Disabled"):
         if (g / bad_q).exists():
-            issues.append({"level": "ERR", "title": f"Quarentena interna perigosa ({bad_q})", "detail": "ScriptHook V2 le subpastas! Mova para fora da pasta do jogo.", "fix": ("quarantine_folder", str(g / bad_q))})
+            issues.append({"level": "ERR", "title": f"Quarentena interna perigosa ({bad_q})", "detail": "O ScriptHook V2 lê subpastas! Mova para fora da pasta do jogo.", "fix": ("quarantine_folder", str(g / bad_q))})
     lml_dir = g / "lml"
     if lml_dir.exists():
         for h in lml_dir.rglob("*.asi"):
             issues.append({"level": "WARN", "title": f"ASI oculto em LML: {h.parent.name}/{h.name}", "detail": "ScriptHook carrega esse .asi mesmo desmarcado no ModManager.", "fix": ("quarantine_folder", str(h.parent))})
         if (lml_dir / "stream").exists():
-            issues.append({"level": "ERR", "title": "Pasta solta 'lml/stream'", "detail": "Pode travar carregamento da interface.", "fix": ("quarantine_folder", str(lml_dir / "stream"))})
+            issues.append({"level": "ERR", "title": "Pasta solta 'lml/stream'", "detail": "Pode travar o carregamento da interface.", "fix": ("quarantine_folder", str(lml_dir / "stream"))})
     sh_log = g / "ScriptHookRDR2.log"
     if sh_log.exists():
         txt = sh_log.read_text(encoding="utf-8", errors="ignore")
@@ -94,7 +94,7 @@ def analyze_system(game_dir: str, quarantine_dir: str):
     if sga:
         issues.append({"level": "INFO", "title": f"{len(sga)} arquivo(s) de shader (sga_*)", "detail": "Cache da GPU. Limpar destrava loading sem tocar em saves.", "fix": ("clean_shaders", "")})
     if not issues:
-        issues.append({"level": "OK", "title": "Tudo limpo!", "detail": f"{len(asis)} scripts .asi e {len(lmls)} mods LML saudaveis.", "fix": None})
+        issues.append({"level": "OK", "title": "Tudo limpo!", "detail": f"{len(asis)} scripts .asi e {len(lmls)} mods LML saudáveis.", "fix": None})
     return issues
 
 def clean_shaders():

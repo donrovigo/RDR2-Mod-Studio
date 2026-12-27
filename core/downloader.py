@@ -45,12 +45,12 @@ CURATED_NEXUS_MODS = [
     ("Remove Speed Limits", 975, "Correr em cidades"),
     ("Map Redesign Dark", 1027, "Mapa escuro"),
     ("WhyEm's BloodCrave / BloodLust", 1154, "Sangue realista"),
-    ("A Modest Memory Pool Booster", 1504, "Pool de memoria"),
+    ("A Modest Memory Pool Booster", 1504, "Pool de memória"),
     ("PlayerCleaner", 1513, "Limpar personagem"),
     ("Improved Hitmarkers V2", 1517, "Mira discreta"),
     ("Kick NPCs", 1698, "Chutar NPCs"),
     ("Shove NPCs", 1703, "Empurrar NPCs"),
-    ("Disable Horse Holstering", 1857, "Nao guardar arma"),
+    ("Disable Horse Holstering", 1857, "Não guardar arma"),
     ("Immersive Scenarios", 1889, "Animacoes de NPC"),
     ("Colorful Weapon Icons", 1985, "Icones coloridos"),
     ("Bandit Hideouts", 2213, "140+ esconderijos"),
@@ -82,12 +82,12 @@ def _nexus_headers(api_key: str = "") -> dict:
 def _http_error_ptbr(status: int, detail: str = "") -> str:
     msgs = {
         400: "Chave de download invalida (400). Gere um novo link nxm:// no site.",
-        401: "API Key invalida ou ausente (401). Verifique sua chave do Nexus Mods.",
-        403: "Download direto bloqueado (403): conta Free precisa usar 'Mod Manager Download' (nxm://) no site, ou o arquivo esta em quarentena/moderacao.",
-        404: "Mod ou arquivo nao encontrado na API do Nexus (404).",
+        401: "API Key inválida ou ausente (401). Verifique sua chave do Nexus Mods.",
+        403: "Download direto bloqueado (403): conta Free precisa usar 'Mod Manager Download' (nxm://) no site, ou o arquivo está em quarentena/moderação.",
+        404: "Mod ou arquivo não encontrado na API do Nexus (404).",
         410: "Link de download expirado (410). Clique novamente no site para gerar outro.",
-        422: "Parametro invalido enviado para a API do Nexus (422).",
-        451: "Mod marcado como conteudo adulto (451). Verifique a idade na sua conta do Nexus.",
+        422: "Parâmetro inválido enviado para a API do Nexus (422).",
+        451: "Mod marcado como conteúdo adulto (451). Verifique a idade na sua conta do Nexus.",
     }
     base = msgs.get(status, f"Erro HTTP {status} na API do Nexus.")
     return f"{base} {detail}".strip()
@@ -138,7 +138,7 @@ def download_file_with_progress(url: str, dest_path: Path, expected_md5: str = "
                     progress_cb(downloaded, total, pct)
     if expected_md5 and md5.hexdigest().lower() != expected_md5.lower():
         part.unlink(missing_ok=True)
-        raise ValueError("MD5 nao confere! Download corrompido.")
+        raise ValueError("O MD5 não confere! Download corrompido.")
     if dest_path.exists():
         dest_path.unlink()
     part.rename(dest_path)
@@ -155,7 +155,7 @@ def download_github_release_asset(repo: str, name_contains: str, dest_dir: Path,
     if not chosen and assets:
         chosen = next((a for a in assets if a.get("name", "").lower().endswith(".zip")), assets[0])
     if not chosen:
-        raise RuntimeError(f"Nenhum arquivo compativel em {repo} ({tag}).")
+        raise RuntimeError(f"Nenhum arquivo compatível em {repo} ({tag}).")
     dest = dest_dir / _safe_filename(chosen["name"])
     download_file_with_progress(chosen["browser_download_url"], dest, progress_cb=progress_cb)
     return dest, tag
@@ -186,7 +186,18 @@ def nexus_v3_trending(api_key: str = "", game: str = GAME_DOMAIN):
     payload = _request_json(f"{V3_BASE}/games/{game}/trending-mods", api_key=api_key)
     data = _unwrap_data(payload)
     items = data if isinstance(data, list) else (data.get("mods") or data.get("items") or [])
-    return [_normalize_mod(m) for m in items if isinstance(m, dict)]
+    out = []
+    for m in items:
+        if not isinstance(m, dict):
+            continue
+        nm = _normalize_mod(m)
+        if not nm.get("game_scoped_id"):
+            mp_url = str(m.get("mod_page_url") or nm.get("mod_page_url") or "")
+            mm = re.search(r"/mods/(\d+)", mp_url)
+            if mm:
+                nm["game_scoped_id"] = int(mm.group(1))
+        out.append(nm)
+    return out
 
 def nexus_v3_get_mod(mod_id: int, api_key: str = "", game: str = GAME_DOMAIN):
     payload = _request_json(f"{V3_BASE}/games/{game}/mods/{int(mod_id)}", api_key=api_key)
@@ -232,7 +243,7 @@ def nexus_validate_key(api_key: str):
     if not api_key or not api_key.strip():
         return False, False, "Sem API Key"
     data = _request_json(f"{V1_BASE}/users/validate.json", api_key=api_key)
-    return True, bool(data.get("is_premium", False)), data.get("name", "Usuario")
+    return True, bool(data.get("is_premium", False)), data.get("name", "Usuário")
 
 def nexus_get_download_link_hybrid(mod_id: int, file_id: int, api_key: str,
                                    nxm_key: str = None, nxm_expires: str = None,
@@ -267,7 +278,7 @@ def nexus_download_file(mod_id: int, file_id: int, api_key: str, dest_dir: Path,
         finfo = nexus_v3_file_info(file_id, api_key=api_key, game=game)
         scan_status = str(finfo.get("security_scan_status") or "").lower()
         if scan_status in ("quarantined", "infected", "suspicious"):
-            raise NexusApiError(403, f"Arquivo bloqueado pelo antivirus do Nexus ({scan_status}).")
+            raise NexusApiError(403, f"Arquivo bloqueado pelo antivírus do Nexus ({scan_status}).")
         fname = _safe_filename(finfo.get("file_name") or finfo.get("name") or fname)
         if not fname.lower().endswith((".zip", ".rar", ".7z")):
             fname += ".zip"
@@ -312,7 +323,7 @@ def nexus_direct_download_main(mod_id: int, api_key: str, dest_dir: Path,
         version = mains[0].get("version", version)
 
     if scan_status in ("quarantined", "infected", "suspicious"):
-        raise NexusApiError(403, f"Arquivo bloqueado pelo antivirus do Nexus ({scan_status}).")
+        raise NexusApiError(403, f"Arquivo bloqueado pelo antivírus do Nexus ({scan_status}).")
 
     dest = nexus_download_file(mod_id, file_id, api_key, dest_dir, game=game, progress_cb=progress_cb)
     return dest, version, (scan_status or "ok")

@@ -25,7 +25,7 @@ def load_settings() -> dict:
         "mods_dir": str(Path(r"D:\MODS") if Path(r"D:\MODS").exists() else (get_data_dir() / "downloads")),
         "quarantine_dir": "",
         "nexus_api_key": "",
-        "auto_arm_on_map": True,
+        "auto_arm_on_map": False,
         "auto_off_on_close": True,
         "live_mode": True,
     }

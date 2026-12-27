@@ -194,18 +194,18 @@ def download_install_nvidia_and_clean(download_url: str, log_cb=None):
                                 log_cb(f"Baixando driver oficial: {mb_d:.0f} MB / {mb_t:.0f} MB ({pct}%)")
 
         if log_cb:
-            log_cb("Download concluido! Executando instalador oficial da NVIDIA...")
+            log_cb("Download concluído! Executando instalador oficial da NVIDIA...")
         subprocess.run([str(exe_path)], check=False)
 
         if log_cb:
-            log_cb("Limpando arquivos temporarios e pasta C:\\NVIDIA...")
+            log_cb("Limpando arquivos temporários e pasta C:\\NVIDIA...")
         freed_mb = clean_driver_residue()
         if log_cb:
-            log_cb(f"[CONCLUIDO] Residuos limpos! Espaco recuperado: {freed_mb:.1f} MB.")
+            log_cb(f"[CONCLUÍDO] Resíduos limpos! Espaço recuperado: {freed_mb:.1f} MB.")
         return True
     except Exception as e:
         if log_cb:
-            log_cb(f"[ERRO] Falha no download/instalacao: {e}")
+            log_cb(f"[ERRO] Falha no download/instalação: {e}")
         return False
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -255,7 +255,7 @@ def update_windows_drivers_official(log_cb=None, filter_keyword: str = ""):
     if "NO_MATCH" in out or not out:
         if log_cb:
             if filter_keyword:
-                log_cb(f"Nenhuma atualizacao pendente no Microsoft Update para '{filter_keyword}'.")
+                log_cb(f"Nenhuma atualização pendente no Microsoft Update para '{filter_keyword}'.")
             else:
                 log_cb("Todos os seus drivers do catalogo Microsoft Update ja estao atualizados!")
         return False

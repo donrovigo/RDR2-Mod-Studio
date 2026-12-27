@@ -99,7 +99,7 @@ def read_system_xml_info():
 def apply_vram_profile(vram_gb: int):
     sxml = get_settings_dir() / "system.xml"
     if not sxml.exists():
-        return False, "system.xml ainda nao existe. Abra o jogo uma vez primeiro."
+        return False, "O system.xml ainda não existe. Abra o jogo uma vez primeiro."
     bak = sxml.with_suffix(".xml.bak")
     txt = sxml.read_text(encoding="utf-8", errors="ignore")
     bak.write_text(txt, encoding="utf-8")

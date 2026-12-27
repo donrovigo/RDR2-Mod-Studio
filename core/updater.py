@@ -73,21 +73,21 @@ def backup_current_build():
 def restore_rollback_build():
     bak_dir = get_data_dir() / "rollback"
     if not bak_dir.exists():
-        return False, "Nenhum backup de versao anterior encontrado."
+        return False, "Nenhum backup de versão anterior encontrado."
     if getattr(sys, "frozen", False):
         prev = bak_dir / "RDR2_ModStudio_prev.exe"
         if prev.exists():
             subprocess.Popen(["explorer", "/select,", str(prev)])
-            return True, f"Backup anterior localizado em:\n{prev}\n\nSubstitua o executavel atual por ele caso queira reverter."
-        return False, "Backup do executavel anterior nao encontrado."
+            return True, f"Backup anterior localizado em:\n{prev}\n\nSubstitua o executável atual por ele caso queira reverter."
+        return False, "Backup do executável anterior não encontrado."
     root = Path(__file__).resolve().parent.parent
     restored = 0
     for py in bak_dir.glob("*.py"):
         shutil.copy2(py, root / py.name)
         restored += 1
     if restored:
-        return True, "Codigo da versao anterior restaurado! Reinicie o programa."
-    return False, "Nenhum arquivo de rollback disponivel."
+        return True, "Código da versão anterior restaurado! Reinicie o programa."
+    return False, "Nenhum arquivo de rollback disponível."
 
 def download_update_asset(asset_url: str, asset_name: str, progress_cb=None) -> Path:
     upd_dir = get_data_dir() / "updates"

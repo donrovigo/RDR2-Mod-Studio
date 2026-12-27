@@ -15,7 +15,7 @@ def list_profiles():
 
 def save_profile(name: str, game_dir: str):
     clean = "".join(c for c in name if c.isalnum() or c in (" ", "_", "-")).strip()
-    if not clean: return False, "Nome invalido."
+    if not clean: return False, "Nome inválido."
     asis, lmls = get_active_mods(game_dir)
     sxml = get_settings_dir() / "system.xml"
     sc = sxml.read_text(encoding="utf-8", errors="ignore") if sxml.exists() else ""
@@ -25,7 +25,7 @@ def save_profile(name: str, game_dir: str):
 
 def apply_profile(name: str, game_dir: str, quarantine_dir: str):
     pf = _prof_dir() / f"{name}.json"
-    if not pf.exists(): return False, "Perfil nao encontrado."
+    if not pf.exists(): return False, "Perfil não encontrado."
     data = json.loads(pf.read_text(encoding="utf-8"))
     t_asi, t_lml = set(data.get("asis", [])), set(data.get("lmls", []))
     c_asi, c_lml = get_active_mods(game_dir)

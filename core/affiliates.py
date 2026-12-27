@@ -20,7 +20,7 @@ ML_MATT_WORD = "telegram"
 AFFILIATE_LINKS = {
     "ram": {
         "title": "Kingston Fury Beast 32GB (2x16GB) DDR4 3200MHz",
-        "desc": "Elimina travamentos em cidades densas (Saint Denis) com mods de populacao e texturas.",
+        "desc": "Elimina travamentos em cidades densas (Saint Denis) com mods de população e texturas.",
         "amazon": f"https://www.amazon.com.br/s?k=kingston+fury+beast+32gb+ddr4+3200mhz&tag={AMAZON_TAG}",
         "shopee": "https://shopee.com.br/search?keyword=kingston+fury+beast+32gb+ddr4+3200mhz",
         "mercadolivre": f"https://lista.mercadolivre.com.br/kingston-fury-beast-32gb-ddr4-3200mhz?matt_tool={ML_MATT_TOOL}&matt_word={ML_MATT_WORD}",
@@ -34,14 +34,14 @@ AFFILIATE_LINKS = {
     },
     "gpu_amd": {
         "title": "AMD Radeon RX 7600 8GB Challenger OC (ASRock)",
-        "desc": "Alternativa AMD com otimo custo-beneficio em 1080p/1440p no RDR2.",
+        "desc": "Alternativa AMD com ótimo custo-benefício em 1080p/1440p no RDR2.",
         "amazon": f"https://www.amazon.com.br/s?k=placa+de+video+asrock+rx+7600+challenger+8gb&tag={AMAZON_TAG}",
         "shopee": "https://shopee.com.br/search?keyword=placa+de+video+asrock+rx+7600+challenger+8gb",
         "mercadolivre": f"https://lista.mercadolivre.com.br/placa-de-video-asrock-rx-7600-challenger-8gb?matt_tool={ML_MATT_TOOL}&matt_word={ML_MATT_WORD}",
     },
     "ssd": {
         "title": "SSD Kingston NV3 1TB M.2 2280 NVMe PCIe 4.0",
-        "desc": "Carregamento instantaneo do jogo e elimina texturas piscando (pop-in).",
+        "desc": "Carregamento instantâneo do jogo e elimina texturas piscando (pop-in).",
         "amazon": f"https://www.amazon.com.br/s?k=ssd+kingston+nv3+1tb+m2+nvme&tag={AMAZON_TAG}",
         "shopee": "https://shopee.com.br/search?keyword=ssd+kingston+nv3+1tb+m2+nvme",
         "mercadolivre": f"https://lista.mercadolivre.com.br/ssd-kingston-nv3-1tb-m2-nvme?matt_tool={ML_MATT_TOOL}&matt_word={ML_MATT_WORD}",

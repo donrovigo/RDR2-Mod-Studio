@@ -1,4 +1,4 @@
-﻿"""
+"""
 Sanitizer Universal & Cofre de Saves - RDR2 Mod Studio
 - Whitelist rigorosa de arquivos originais da Rockstar
 - Reconhece e organiza Raiz, LML, scripts/, stream e ModManager
@@ -83,7 +83,7 @@ def audit_and_sanitize(game_dir_str: str) -> dict:
     """Executa a sanitizacao inteligente em todas as pastas do jogo."""
     game_dir = Path(game_dir_str)
     if not game_dir.exists():
-        return {"success": False, "msg": "Pasta do jogo nao encontrada."}
+        return {"success": False, "msg": "Pasta do jogo não encontrada."}
 
     ok_vault, vault_path = backup_full_vault(game_dir)
 

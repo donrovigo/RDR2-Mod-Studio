@@ -85,7 +85,7 @@ def scan_full_hardware():
     if vram >= 12 and ram_tot >= 32: preset_rec = ("Entusiasta Pro (Ultra 4K)", 12, "#A855F7")
     elif vram >= 8 and ram_tot >= 16: preset_rec = ("Alto Desempenho (8 GB)", 8, "#3B82F6")
     elif vram >= 6: preset_rec = ("Streamer & 60 FPS (RTX 2060 / 6 GB)", 6, "#10B981")
-    else: preset_rec = ("Economico Estavel (4 GB)", 4, "#F59E0B")
+    else: preset_rec = ("Econômico Estável (4 GB)", 4, "#F59E0B")
     return {
         "cpu": cpu, "gpu": gpu, "vram": vram,
         "ram_tot": ram_tot, "ram_free": ram_free, "ram_load": ram_load,
@@ -153,41 +153,41 @@ class TelemetryBenchmark:
         min_free = round(self.min_ram_free, 1) if self.min_ram_free < 99 else 0.0
         reasons, upgrade_sug = [], None
         if self.peak_ram_load >= 85:
-            reasons.append({"component": "Memoria RAM", "gravidade": ("ALTA" if self.peak_ram_load >= 90 else "MEDIA"), "diagnostico": f"Pico de {self.peak_ram_load}% (minimo {min_free} GB livres).", "acao": "Feche abas do navegador antes da live ou considere 32 GB RAM."})
+            reasons.append({"component": "Memória RAM", "gravidade": ("ALTA" if self.peak_ram_load >= 90 else "MÉDIA"), "diagnostico": f"Pico de {self.peak_ram_load}% (mínimo de {min_free} GB livres).", "acao": "Feche abas do navegador antes da live ou considere 32 GB RAM."})
             upgrade_sug = ("Upgrade Recomendado: Kit 32 GB RAM", AFFILIATE_CONFIG["link_ram_32gb"])
         if self.stutter_events >= 3 and vram_gb <= 6:
-            reasons.append({"component": "VRAM / Frame Pacing", "gravidade": "MEDIA", "diagnostico": f"{self.stutter_events} oscilacoes >120ms na sessao em GPU de 6 GB.", "acao": "Mantenha Reflexos em High e Modo Tiroteio Liso ativo."})
+            reasons.append({"component": "VRAM / Frame Pacing", "gravidade": "MÉDIA", "diagnostico": f"{self.stutter_events} oscilações >120ms na sessão em GPU de 6 GB.", "acao": "Mantenha Reflexos em High e Modo Tiroteio Liso ativo."})
             if not upgrade_sug: upgrade_sug = ("Upgrade Recomendado: GPU 12/16 GB VRAM", AFFILIATE_CONFIG["link_gpu_12gb"])
-        status = "EXCELENTE" if not reasons else "ATENCAO"
-        resumo = f"Sessao de {mins} min | Media RAM: {avg_ram}% | Pico: {self.peak_ram_load}% | Stalls: {self.stutter_events}"
+        status = "EXCELENTE" if not reasons else "ATENÇÃO"
+        resumo = f"Sessão de {mins} min | Média RAM: {avg_ram}% | Pico: {self.peak_ram_load}% | Stalls: {self.stutter_events}"
         return {"status": status, "resumo": resumo, "duracao_min": mins, "stutters": self.stutter_events, "peak_ram": self.peak_ram_load, "avg_ram": avg_ram, "min_free_gb": min_free, "samples_count": len(self.samples), "gargalos": reasons, "upgrade": upgrade_sug}
 
 def format_pretty_report(diag, hw, asi_count, lml_count):
     sys_xml = read_system_xml_info()
     lines = [
         "==========================================================",
-        "       RDR2 MOD STUDIO - RELATORIO DE TELEMETRIA",
+        "       RDR2 MOD STUDIO — RELATÓRIO DE TELEMETRIA",
         f"       Gerado em: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}",
         "==========================================================",
         f"• GPU          : {hw['gpu']} ({hw['vram']} GB VRAM)",
         f"• CPU          : {hw['cpu']}",
         f"• RAM Total    : {hw['ram_tot']} GB",
-        f"• Graficos     : API {sys_xml['api']} | Reflexos: {sys_xml['reflection']}",
+        f"• Gráficos     : API {sys_xml['api']} | Reflexos: {sys_xml['reflection']}",
         f"• Mods Ativos  : {asi_count} scripts (.asi) + {lml_count} pastas LML",
         "----------------------------------------------------------",
         f"• Status Geral : {diag['status']}",
-        f"• Duracao      : {diag['duracao_min']} min ({diag.get('samples_count', 0)} amostras)",
-        f"• RAM Media    : {diag.get('avg_ram', 0)}%   |   Pico Maximo: {diag['peak_ram']}%",
-        f"• Minimo Livre : {diag.get('min_free_gb', 0)} GB livres",
-        f"• Micro-Stalls : {diag['stutters']} oscilacao(oes) >120ms",
+        f"• Duração      : {diag['duracao_min']} min ({diag.get('samples_count', 0)} amostras)",
+        f"• RAM Média    : {diag.get('avg_ram', 0)}%   |   Pico Máximo: {diag['peak_ram']}%",
+        f"• Mínimo Livre : {diag.get('min_free_gb', 0)} GB livres",
+        f"• Micro-Stalls : {diag['stutters']} {'oscilação' if diag['stutters'] == 1 else 'oscilações'} >120ms",
         "----------------------------------------------------------",
     ]
     if diag["gargalos"]:
         lines.append("GARGALOS DETECTADOS:")
         for g in diag["gargalos"]:
-            lines.append(f" [!] {g['component']} (Risco {g['gravidade']})\n     Causa: {g['diagnostico']}\n     Solucao: {g['acao']}")
+            lines.append(f" [!] {g['component']} (Risco {g['gravidade']})\n     Causa: {g['diagnostico']}\n     Solução: {g['acao']}")
     else:
-        lines.append("[OK] Nenhum gargalo critico detectado na sessao!")
+        lines.append("[OK] Nenhum gargalo crítico detectado na sessão!")
     lines.append("==========================================================")
     return "\n".join(lines)
 
@@ -203,10 +203,10 @@ def generate_telemetry_png(diag, hw, asi_count, lml_count, out_path):
     d.rectangle([(0, 0), (W, 92)], fill=(18, 24, 38))
     d.rectangle([(0, 89), (W, 92)], fill=(244, 63, 94))
     d.text((32, 18), "RDR2 MOD STUDIO  |  TELEMETRIA DE BENCHMARK", fill=(248, 250, 252), font=f_t)
-    d.text((32, 56), f"Sessao: {datetime.now().strftime('%d/%m/%Y %H:%M')}   •   API: {sys_xml['api']}   •   Mods: {asi_count} ASI / {lml_count} LML", fill=(148, 163, 184), font=f_s)
+    d.text((32, 56), f"Sessão: {datetime.now().strftime('%d/%m/%Y %H:%M')}   •   API: {sys_xml['api']}   •   Mods: {asi_count} ASI / {lml_count} LML", fill=(148, 163, 184), font=f_s)
     cards = [
-        ("PICO DE RAM", f"{diag['peak_ram']}%", f"Media: {diag.get('avg_ram', 0)}% | Min: {diag.get('min_free_gb', 0)} GB", (56, 189, 248)),
-        ("MICRO-STALLS", f"{diag['stutters']}", f"Oscilacoes >120ms ({diag['duracao_min']} min)", (245, 158, 11) if diag['stutters'] >= 4 else (16, 185, 129)),
+        ("PICO DE RAM", f"{diag['peak_ram']}%", f"Média: {diag.get('avg_ram', 0)}% | Mín: {diag.get('min_free_gb', 0)} GB", (56, 189, 248)),
+        ("MICRO-STALLS", f"{diag['stutters']}", f"Oscilações >120ms ({diag['duracao_min']} min)", (245, 158, 11) if diag['stutters'] >= 4 else (16, 185, 129)),
         ("VEREDITO", diag['status'], f"{hw['vram']} GB VRAM • Reflexos: {sys_xml['reflection']}", (16, 185, 129) if diag['status'] == "EXCELENTE" else (244, 63, 94))
     ]
     cw = 296
@@ -221,15 +221,15 @@ def generate_telemetry_png(diag, hw, asi_count, lml_count, out_path):
     d.text((52, 330), f"GPU: {hw['gpu']} ({hw['vram']} GB VRAM)   |   RAM Total: {hw['ram_tot']} GB", fill=(241, 245, 249), font=f_b)
     d.text((52, 356), f"CPU: {hw['cpu']}", fill=(203, 213, 225), font=f_b)
     d.rounded_rectangle([(32, 412), (W - 32, 588)], radius=14, fill=(18, 30, 42), outline=(34, 58, 84), width=1)
-    d.text((52, 428), "DIAGNOSTICO DE GARGALOS & RECOMENDACAO", fill=(96, 165, 250), font=f_h2)
+    d.text((52, 428), "DIAGNÓSTICO DE GARGALOS & RECOMENDAÇÃO", fill=(96, 165, 250), font=f_h2)
     y = 462
     if diag["gargalos"]:
         for g in diag["gargalos"][:2]:
             d.text((52, y), f"• [{g['component']}] {g['diagnostico']}", fill=(254, 202, 202), font=f_b)
-            d.text((66, y + 24), f"Solucao: {g['acao']}", fill=(167, 243, 208), font=f_sm)
+            d.text((66, y + 24), f"Solução: {g['acao']}", fill=(167, 243, 208), font=f_sm)
             y += 56
     else:
-        d.text((52, y), "• Sessao 100% equilibrada! Nenhum estrangulamento critico detectado.", fill=(167, 243, 208), font=f_b)
+        d.text((52, y), "• Sessão 100% equilibrada! Nenhum estrangulamento crítico detectado.", fill=(167, 243, 208), font=f_b)
     img.save(out_path)
     return str(out_path)
 
